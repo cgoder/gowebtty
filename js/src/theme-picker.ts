@@ -61,7 +61,10 @@ const FONT_FAMILIES: FontFamilyOption[] = [
     { name: "FiraCode Nerd Font", value: "'FiraCode Nerd Font Mono', monospace" },
     { name: "Intel One Mono", value: "'Intel One Mono', monospace" },
     { name: "JetBrains Mono", value: "'JetBrains Mono', monospace" },
-    { name: "Fira Code", value: "'Fira Code', monospace" },
+    // Plain "Fira Code" has no Nerd Font icons, so a session that picks it
+    // loses the nodejs/git glyphs to a fallback face. Prefer the patched
+    // variant and keep the plain one only as a fallback.
+    { name: "Fira Code", value: "'FiraCode Nerd Font Mono', 'Fira Code', monospace" },
     { name: "Source Code Pro", value: "'Source Code Pro', monospace" },
     { name: "Monaco", value: "Monaco, monospace" },
     { name: "Menlo", value: "Menlo, monospace" },
