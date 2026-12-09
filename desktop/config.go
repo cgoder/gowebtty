@@ -8,7 +8,7 @@ import (
 )
 
 // Config is what the tray persists between launches. It lives in
-// ~/Library/Application Support/GoTTY/config.json so that a random path
+// ~/Library/Application Support/GoWebTTY/config.json so that a random path
 // survives restarts and the shortcut keeps working.
 type Config struct {
 	Port        int      `json:"port"`
@@ -25,7 +25,16 @@ func configPath() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "GoTTY", "config.json"), nil
+	next := filepath.Join(dir, "GoWebTTY", "config.json")
+	if _, err := os.Stat(next); err == nil {
+		return next, nil
+	}
+	// Keep reading a config written by the earlier GoTTY name.
+	legacy := filepath.Join(dir, "GoTTY", "config.json")
+	if _, err := os.Stat(legacy); err == nil {
+		return legacy, nil
+	}
+	return next, nil
 }
 
 // LoadConfig reads the persisted config, creating a default one on first run.

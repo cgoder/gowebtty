@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
-# Builds GoTTY.app (tray launcher + gotty server) and a DMG for sharing.
+# Builds GoWebTTY.app (tray launcher + gotty server) and a DMG for sharing.
 # Ad-hoc signed: distribute inside a trusted group; Gatekeeper will ask the
 # recipient to right-click -> Open on first launch.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
-APP="$ROOT/build/GoTTY.app"
-DMG="$ROOT/build/GoTTY.dmg"
+APP="$ROOT/build/GoWebTTY.app"
+DMG="$ROOT/build/GoWebTTY.dmg"
 VERSION="$(git describe --tags --always --dirty 2>/dev/null || echo dev)"
 BUILD_NUM="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
+
+mkdir -p "$ROOT/build"
+# Drop bundles from earlier names so the build dir only carries the current app.
+find "$ROOT/build" -mindepth 1 -maxdepth 1 \( -name '*.app' -o -name '*.dmg' \) \
+    ! -name "$(basename "$APP")" ! -name "$(basename "$DMG")" -exec rm -rf {} +
 
 echo "==> gotty ($VERSION)"
 CGO_ENABLED=0 go build -ldflags "-s -w -X main.Version=$VERSION" -o "$APP/Contents/Resources/gotty" .
@@ -24,9 +29,9 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CFBundleName</key><string>GoTTY</string>
-	<key>CFBundleDisplayName</key><string>GoTTY</string>
-	<key>CFBundleIdentifier</key><string>com.github.sorenisanerd.gotty</string>
+	<key>CFBundleName</key><string>GoWebTTY</string>
+	<key>CFBundleDisplayName</key><string>GoWebTTY</string>
+	<key>CFBundleIdentifier</key><string>com.github.cgoder.gowebtty</string>
 	<key>CFBundleExecutable</key><string>gotty-tray</string>
 	<key>CFBundleIconFile</key><string>GoTTY</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
@@ -44,7 +49,7 @@ codesign --force --deep --sign - "$APP"
 
 echo "==> DMG"
 rm -f "$DMG" 2>/dev/null || true
-hdiutil create -volname GoTTY -srcfolder "$APP" -ov -format UDZO "$DMG" >/dev/null
+hdiutil create -volname GoWebTTY -srcfolder "$APP" -ov -format UDZO "$DMG" >/dev/null
 
 echo "built $APP"
 echo "built $DMG"

@@ -68,7 +68,7 @@ func main() {
 
 	tray = systray.New()
 	tray.SetTemplateIcon(trayIcon()).
-		SetTooltip(fmt.Sprintf("GoTTY — %s", svc.URL())).
+		SetTooltip(fmt.Sprintf("GoWebTTY — %s", svc.URL())).
 		SetMenu(menu).
 		Show()
 
