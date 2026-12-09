@@ -7,3 +7,6 @@ js/playwright-report
 
 # desktop bundle output
 /build/
+
+# scratch / throwaway artifacts
+temp/

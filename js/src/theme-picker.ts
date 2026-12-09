@@ -11,7 +11,11 @@ interface ThemeMap {
 
 const STORAGE_THEME = "gotty-theme";
 const STORAGE_FONT_SIZE = "gotty-font-size";
-const STORAGE_FONT_FAMILY = "gotty-font-family";
+// Versioned so font stacks saved by older builds (bare "Fira Code" or
+// "Monaco", neither of which has Nerd Font glyphs) are ignored instead of
+// overriding the icon-capable default. The old key is left untouched so a
+// downgrade still finds its preference.
+const STORAGE_FONT_FAMILY = "gotty-font-family-v2";
 
 const FONT_SIZES = [10, 12, 14, 16, 18, 20, 24];
 
