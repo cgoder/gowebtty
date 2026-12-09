@@ -33,6 +33,15 @@ export const DEFAULT_FONT_FAMILY = [
     '"JetBrainsMono Nerd Font"',
     '"Hack Nerd Font"',
     '"MesloLGS NF"',
+    // CJK-capable monospace. Without one of these a machine that has no Nerd
+    // Font renders CJK through a proportional fallback, which is ~17% narrower
+    // than the two cells the terminal reserves for it.
+    '"Sarasa Mono SC"',
+    '"Sarasa Term SC"',
+    '"Sarasa Fixed SC"',
+    '"Noto Sans Mono CJK SC"',
+    '"Source Han Mono SC"',
+    '"NSimSun"',
     "ui-monospace",
     "SFMono-Regular",
     '"SF Mono"',

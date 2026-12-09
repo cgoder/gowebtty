@@ -5,11 +5,11 @@
  * widths no longer match what is painted.
  */
 .terminal {
-    font-family: "Maple Mono NF CN", "FiraCode Nerd Font Mono", "JetBrainsMono Nerd Font", "Hack Nerd Font", "MesloLGS NF", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, "Cascadia Code", "Intel One Mono", "DejaVu Sans Mono", Consolas, "Liberation Mono", monospace;
+    font-family: "Maple Mono NF CN", "FiraCode Nerd Font Mono", "JetBrainsMono Nerd Font", "Hack Nerd Font", "MesloLGS NF", "Sarasa Mono SC", "Sarasa Term SC", "Sarasa Fixed SC", "Noto Sans Mono CJK SC", "Source Han Mono SC", "NSimSun", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, "Cascadia Code", "Intel One Mono", "DejaVu Sans Mono", Consolas, "Liberation Mono", monospace;
 }
 
 .xterm-overlay {
-    font-family: "Maple Mono NF CN", "FiraCode Nerd Font Mono", "JetBrainsMono Nerd Font", "Hack Nerd Font", "MesloLGS NF", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, "Cascadia Code", "Intel One Mono", "DejaVu Sans Mono", Consolas, "Liberation Mono", monospace;
+    font-family: "Maple Mono NF CN", "FiraCode Nerd Font Mono", "JetBrainsMono Nerd Font", "Hack Nerd Font", "MesloLGS NF", "Sarasa Mono SC", "Sarasa Term SC", "Sarasa Fixed SC", "Noto Sans Mono CJK SC", "Source Han Mono SC", "NSimSun", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, "Cascadia Code", "Intel One Mono", "DejaVu Sans Mono", Consolas, "Liberation Mono", monospace;
     border-radius: 15px;
     font-size: xx-large;
     color: black;
