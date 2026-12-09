@@ -276,6 +276,17 @@ func (server *Server) Run(ctx context.Context, options ...RunOption) error {
 		}()
 	}
 
+	// Report the bound URLs only after every listener is serving, so a caller
+	// that reacts by opening a browser cannot race the first request.
+	if opts.onListen != nil {
+		urls := make([]string, 0, len(listeners))
+		for _, l := range listeners {
+			host, port, _ := net.SplitHostPort(l.Addr().String())
+			urls = append(urls, scheme+"://"+net.JoinHostPort(host, port)+path)
+		}
+		opts.onListen(urls)
+	}
+
 	go func() {
 		select {
 		case <-opts.gracefullCtx.Done():

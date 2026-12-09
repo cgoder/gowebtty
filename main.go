@@ -47,6 +47,10 @@ func main() {
 			Usage:   "Config file path",
 			EnvVars: []string{"GOTTY_CONFIG"},
 		},
+		&cli.BoolFlag{
+			Name:  "open",
+			Usage: "Open the terminal URL in the default browser once the server is listening",
+		},
 	)
 
 	app.Action = func(c *cli.Context) error {
@@ -104,8 +108,21 @@ func main() {
 		log.Printf("GoTTY is starting with command: %s", strings.Join(args.Slice(), " "))
 
 		errs := make(chan error, 1)
+		runOpts := []server.RunOption{server.WithGracefullContext(gCtx)}
+		if c.Bool("open") {
+			runOpts = append(runOpts, server.WithOnListen(func(urls []string) {
+				target := utils.LocalURL(urls)
+				if target == "" {
+					return
+				}
+				log.Printf("Opening %s in the default browser", target)
+				if err := utils.OpenInBrowser(target); err != nil {
+					log.Printf("Failed to open the browser: %v", err)
+				}
+			}))
+		}
 		go func() {
-			errs <- srv.Run(ctx, server.WithGracefullContext(gCtx))
+			errs <- srv.Run(ctx, runOpts...)
 		}()
 		err = waitSignals(errs, cancel, gCancel)
 
