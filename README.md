@@ -51,11 +51,19 @@ Run `gotty` with your preferred command as its arguments (e.g. `gotty top`).
 
 By default, GoTTY starts a web server at port 8080. Open the URL on your web browser and you can see the running command as if it were running on your terminal.
 
+Pass `--open` to have GoTTY open that URL in your default browser as soon as the
+server is listening, using only the standard library (`open` on macOS,
+`xdg-open` on Linux, `rundll32` on Windows) so the binary stays free of cgo.
+With a fixed `--port` and `--path`, `--open` is idempotent: if an instance
+already answers there it just opens the browser instead of failing on a busy
+port, which makes it safe to bind to a shortcut.
+
 ## Options
 ```sh
    --address value, -a value     IP address(es) to listen (comma-separated for multiple) (default: "0.0.0.0") [$GOTTY_ADDRESS]
    --port value, -p value        Port number to liten (default: "8080") [$GOTTY_PORT]
    --path value, -m value        Base path (default: "/") [$GOTTY_PATH]
+   --open                        Open the terminal URL in the default browser once the server is listening (default: false)
    --permit-write, -w            Permit clients to write to the TTY (BE CAREFUL) (default: false) [$GOTTY_PERMIT_WRITE]
    --credential value, -c value  Credential for Basic Authentication (ex: user:pass, default disabled) [$GOTTY_CREDENTIAL]
    --random-url, -r              Add a random string to the URL (default: false) [$GOTTY_RANDOM_URL]
@@ -165,7 +173,21 @@ preferences {
 
 #### Font Family
 
-Choose a monospace font family:
+GoTTY sets an explicit monospace font stack rather than relying on the generic
+`monospace` keyword, which each browser resolves to a different face. The
+default order is:
+
+1. Nerd Font variants (Maple Mono NF CN, FiraCode Nerd Font Mono, JetBrainsMono
+   Nerd Font, Hack Nerd Font, MesloLGS NF) — a machine that has one gets
+   correct icon and CJK widths
+2. CJK-capable monospace (Sarasa Mono SC, Noto Sans Mono CJK SC, Source Han
+   Mono SC, NSimSun) — a Nerd Font does not imply CJK coverage, and without a
+   CJK monospace the terminal reserves two cells for a character that renders
+   about 17% narrower
+3. Platform defaults (SF Mono, Menlo, Monaco, Cascadia Code, Intel One Mono,
+   DejaVu Sans Mono, Consolas)
+
+Override the whole stack:
 
 ```hcl
 preferences {
@@ -173,10 +195,17 @@ preferences {
 }
 ```
 
-The runtime picker makes these fonts available: DejaVu Sans Mono,
-JetBrains Mono, Fira Code, Source Code Pro, Monaco, Menlo,
-Cascadia Code, and the system default monospace. Each option in the
-picker renders its name in its own typeface as a live preview.
+The runtime picker (🎨 button) offers System Mono, Maple Mono NF CN, FiraCode
+Nerd Font, Intel One Mono, JetBrains Mono, Fira Code, Source Code Pro, Monaco,
+Menlo, Cascadia Code, DejaVu Sans Mono and `monospace`. Fonts that are not
+installed are marked "not installed" and cannot be selected; each option
+renders its name in its own typeface as a live preview.
+
+If the terminal does not look monospaced, check the browser's own font settings
+first. A "fixed-width font" preference pointing at a proportional face (for
+example Lantinghei SC on macOS) replaces the generic `monospace` fallback.
+GoTTY's explicit stack still wins for the terminal, but every site that only
+declares `font-family: monospace` inherits the wrong face.
 
 #### Cursor & Scrollback
 
