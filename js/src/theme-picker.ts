@@ -20,14 +20,44 @@ interface FontFamilyOption {
     value: string;
 }
 
+// The default terminal font stack. Without this xterm.js falls back to the
+// generic "monospace" keyword, which every browser resolves differently: on
+// macOS Chromium picks Menlo, and any glyph Menlo lacks (CJK, Nerd Font icons,
+// emoji) falls back to a proportional font, so those cells stop lining up with
+// the grid. Nerd Font variants are listed first so a machine that has one gets
+// correct icon and CJK widths; the rest is the best monospaced face each
+// platform ships.
+export const DEFAULT_FONT_FAMILY = [
+    '"Maple Mono NF CN"',
+    '"FiraCode Nerd Font Mono"',
+    '"JetBrainsMono Nerd Font"',
+    '"Hack Nerd Font"',
+    '"MesloLGS NF"',
+    "ui-monospace",
+    "SFMono-Regular",
+    '"SF Mono"',
+    "Menlo",
+    "Monaco",
+    '"Cascadia Code"',
+    '"Intel One Mono"',
+    '"DejaVu Sans Mono"',
+    "Consolas",
+    '"Liberation Mono"',
+    "monospace",
+].join(", ");
+
 const FONT_FAMILIES: FontFamilyOption[] = [
-    { name: "DejaVu Sans Mono", value: "'DejaVu Sans Mono', monospace" },
+    { name: "System Mono", value: DEFAULT_FONT_FAMILY },
+    { name: "Maple Mono NF CN", value: "'Maple Mono NF CN', monospace" },
+    { name: "FiraCode Nerd Font", value: "'FiraCode Nerd Font Mono', monospace" },
+    { name: "Intel One Mono", value: "'Intel One Mono', monospace" },
     { name: "JetBrains Mono", value: "'JetBrains Mono', monospace" },
     { name: "Fira Code", value: "'Fira Code', monospace" },
     { name: "Source Code Pro", value: "'Source Code Pro', monospace" },
     { name: "Monaco", value: "Monaco, monospace" },
     { name: "Menlo", value: "Menlo, monospace" },
     { name: "Cascadia Code", value: "'Cascadia Code', monospace" },
+    { name: "DejaVu Sans Mono", value: "'DejaVu Sans Mono', monospace" },
     { name: "monospace", value: "monospace" },
     { name: "serif", value: "serif" },
 ];
@@ -437,7 +467,9 @@ export function initThemePicker(term?: Terminal, refit?: () => void): void {
         // installed. A name that is missing silently falls back to monospace
         // and looks like the click did nothing, so mark those as unavailable
         // and leave them unselectable.
-        const available = isFontAvailable(ff.name);
+        // A font stack always resolves (the generic fallback at the end is
+        // guaranteed), so only single family names need measuring.
+        const available = ff.value === DEFAULT_FONT_FAMILY || isFontAvailable(ff.name);
         const item = document.createElement("div");
         item.className = "font-family-item";
         if (ff.value === currentFF) {

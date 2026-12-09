@@ -5,6 +5,7 @@ import { WebLinksAddon } from '@xterm/addon-web-links';
 import { WebglAddon } from '@xterm/addon-webgl';
 import { ImageAddon } from '@xterm/addon-image';
 import { ZModemAddon } from "./zmodem";
+import { DEFAULT_FONT_FAMILY } from "./theme-picker";
 
 export class GoTTYXterm {
     // The HTMLElement that contains our terminal
@@ -38,6 +39,11 @@ export class GoTTYXterm {
             allowProposedApi: true,
             customGlyphs: true,
             rescaleOverlappingGlyphs: true,
+            // xterm.js defaults to the bare "monospace" keyword, which each
+            // browser resolves to a different (and often glyph-incomplete)
+            // face. Set an explicit stack so canvas measurement and rendering
+            // agree with the CSS in xterm_customize.css.
+            fontFamily: DEFAULT_FONT_FAMILY,
         });
 
         const unicode11Addon = new Unicode11Addon();

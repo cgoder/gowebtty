@@ -1,9 +1,15 @@
+/*
+ * Must stay in sync with DEFAULT_FONT_FAMILY in js/src/theme-picker.ts.
+ * xterm.js renders through canvas using its own fontFamily option, while this
+ * rule styles the DOM shell around it; if the two disagree, measured cell
+ * widths no longer match what is painted.
+ */
 .terminal {
-    font-family: "DejaVu Sans Mono", "Everson Mono", FreeMono, Menlo, Terminal, monospace, "Apple Symbols";
+    font-family: "Maple Mono NF CN", "FiraCode Nerd Font Mono", "JetBrainsMono Nerd Font", "Hack Nerd Font", "MesloLGS NF", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, "Cascadia Code", "Intel One Mono", "DejaVu Sans Mono", Consolas, "Liberation Mono", monospace;
 }
 
 .xterm-overlay {
-    font-family: "DejaVu Sans Mono", "Everson Mono", FreeMono, Menlo, Terminal, monospace, "Apple Symbols";
+    font-family: "Maple Mono NF CN", "FiraCode Nerd Font Mono", "JetBrainsMono Nerd Font", "Hack Nerd Font", "MesloLGS NF", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, "Cascadia Code", "Intel One Mono", "DejaVu Sans Mono", Consolas, "Liberation Mono", monospace;
     border-radius: 15px;
     font-size: xx-large;
     color: black;
