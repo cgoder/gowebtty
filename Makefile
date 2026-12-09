@@ -18,7 +18,21 @@ gotty: main.go assets server/*.go webtty/*.go backend/*.go Makefile
 docker:
 	docker build . -t gotty-bash:$(VERSION)
 
-.PHONY: all docker assets lint gofmt-check
+# The desktop shell is a separate module because it needs cgo (WebKit), while
+# the gotty binary itself is built with CGO_ENABLED=0.
+desktop: $(OUTPUT_DIR)/gotty-desktop
+
+$(OUTPUT_DIR)/gotty-desktop: desktop/*.go desktop/go.mod desktop/go.sum
+	mkdir -p $(OUTPUT_DIR)
+	cd desktop && CGO_ENABLED=1 go build -o $(CURDIR)/$(OUTPUT_DIR)/gotty-desktop .
+
+# Builds a double-clickable .app bundle containing both binaries.
+desktop-bundle: gotty desktop
+	@mkdir -p $(OUTPUT_DIR)
+	@cp gotty $(OUTPUT_DIR)/gotty
+	./desktop/bundle.sh
+
+.PHONY: all docker assets lint gofmt-check desktop desktop-bundle
 assets: bindata/static/js/gotty.js.map \
 	bindata/static/js/gotty.js \
 	bindata/static/index.html \
