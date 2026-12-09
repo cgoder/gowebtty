@@ -11,10 +11,10 @@ VERSION="$(git describe --tags --always --dirty 2>/dev/null || echo dev)"
 BUILD_NUM="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
 
 echo "==> gotty ($VERSION)"
-CGO_ENABLED=0 go build -ldflags "-X main.Version=$VERSION" -o "$APP/Contents/Resources/gotty" .
+CGO_ENABLED=0 go build -ldflags "-s -w -X main.Version=$VERSION" -o "$APP/Contents/Resources/gotty" .
 
 echo "==> tray shell"
-(cd desktop && CGO_ENABLED=0 go build -o "$APP/Contents/MacOS/gotty-tray" .)
+(cd desktop && CGO_ENABLED=0 go build -ldflags "-s -w" -o "$APP/Contents/MacOS/gotty-tray" .)
 
 mkdir -p "$APP/Contents/Resources"
 cp resources/GoTTY.icns "$APP/Contents/Resources/GoTTY.icns"
