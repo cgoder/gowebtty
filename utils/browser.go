@@ -2,9 +2,12 @@ package utils
 
 import (
 	"net"
+	"net/http"
 	"net/url"
 	"os/exec"
 	"runtime"
+	"strings"
+	"time"
 )
 
 // OpenInBrowser asks the operating system to open url in the user's default
@@ -38,4 +41,41 @@ func LocalURL(urls []string) string {
 		return u.String()
 	}
 	return ""
+}
+
+// ExistingURL builds the URL a server with these options would listen on,
+// for probing whether an instance is already running. It takes the first
+// address when several are configured and rewrites wildcards to loopback.
+// Returns "" when the options cannot describe a predictable URL.
+func ExistingURL(address, port, path string) string {
+	if port == "" || port == "0" {
+		return ""
+	}
+	host := strings.TrimSpace(strings.Split(address, ",")[0])
+	if host == "0.0.0.0" || host == "::" || host == "" {
+		host = "127.0.0.1"
+	}
+	if path == "" {
+		path = "/"
+	}
+	if !strings.HasPrefix(path, "/") {
+		path = "/" + path
+	}
+	if !strings.HasSuffix(path, "/") {
+		path += "/"
+	}
+	return "http://" + net.JoinHostPort(host, port) + path
+}
+
+// ProbeURL reports whether something answers HTTP at rawurl. GoTTY only
+// allocates a PTY when a WebSocket connects, so a plain GET has no side
+// effects on the running session.
+func ProbeURL(rawurl string) bool {
+	client := &http.Client{Timeout: 2 * time.Second}
+	resp, err := client.Get(rawurl)
+	if err != nil {
+		return false
+	}
+	resp.Body.Close()
+	return true
 }

@@ -84,6 +84,19 @@ func main() {
 			exit(err, 6)
 		}
 
+		// With a predictable address, --open is idempotent: if an instance is
+		// already serving, just bring the browser to it instead of failing on
+		// a busy port. This is what makes a shortcut safe to double-click.
+		if c.Bool("open") {
+			if existing := utils.ExistingURL(appOptions.Address, appOptions.Port, appOptions.Path); existing != "" && utils.ProbeURL(existing) {
+				log.Printf("GoTTY is already running at %s", existing)
+				if err := utils.OpenInBrowser(existing); err != nil {
+					log.Printf("Failed to open the browser: %v", err)
+				}
+				return nil
+			}
+		}
+
 		args := c.Args()
 		factory, err := localcommand.NewFactory(args.First(), args.Tail(), backendOptions)
 		if err != nil {
