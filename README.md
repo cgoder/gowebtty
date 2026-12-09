@@ -25,6 +25,14 @@ You can download the latest stable binary file from the [Releases](https://githu
 
 (Files named with `darwin_amd64` are for Mac OS X users)
 
+## macOS Desktop Launcher
+
+`GoTTY.dmg` contains a menu-bar launcher — no terminal window required. Open the DMG, drag `GoTTY.app` to Applications, then launch it. It starts the gotty server in the background, opens the terminal in your default browser, and hides as a `>_` icon in the menu bar. Closing the browser does not stop the server; any browser pointed at the URL reconnects.
+
+The app is **ad-hoc signed** for small-group distribution. On first launch macOS Gatekeeper may block it: right-click the app → **Open** → **Open** again. The shell starts in your home directory. To change the port, path, shell, or start directory, edit `~/Library/Application Support/GoTTY/config.json` and relaunch.
+
+The launcher is not notarized. For public distribution the DMG needs a Developer ID signature and notarization.
+
 ## Homebrew Installation
 
 You can install GoTTY with [Homebrew](http://brew.sh/) as well.
