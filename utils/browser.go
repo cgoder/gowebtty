@@ -26,21 +26,30 @@ func OpenInBrowser(url string) error {
 }
 
 // LocalURL picks the first URL that is reachable from this machine, replacing
-// wildcard binds (0.0.0.0, ::) with the loopback address. Returns "" when
-// there is nothing usable.
+// wildcard binds (0.0.0.0, ::) and loopback addresses with "localhost". Using
+// localhost rather than 127.0.0.1 matters: they are different browser origins,
+// so localStorage (theme, font size) would otherwise be lost when the same
+// server is reached both ways. Returns "" when there is nothing usable.
 func LocalURL(urls []string) string {
 	for _, raw := range urls {
 		u, err := url.Parse(raw)
 		if err != nil {
 			continue
 		}
-		host := u.Hostname()
-		if host == "0.0.0.0" || host == "::" || host == "" {
-			u.Host = net.JoinHostPort("127.0.0.1", u.Port())
+		if host := u.Hostname(); isLoopback(host) {
+			u.Host = net.JoinHostPort("localhost", u.Port())
 		}
 		return u.String()
 	}
 	return ""
+}
+
+func isLoopback(host string) bool {
+	switch host {
+	case "", "0.0.0.0", "::", "127.0.0.1", "::1", "localhost":
+		return true
+	}
+	return false
 }
 
 // ExistingURL builds the URL a server with these options would listen on,
@@ -52,8 +61,8 @@ func ExistingURL(address, port, path string) string {
 		return ""
 	}
 	host := strings.TrimSpace(strings.Split(address, ",")[0])
-	if host == "0.0.0.0" || host == "::" || host == "" {
-		host = "127.0.0.1"
+	if isLoopback(host) {
+		host = "localhost"
 	}
 	if path == "" {
 		path = "/"
