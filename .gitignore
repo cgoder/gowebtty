@@ -4,3 +4,6 @@ js/dist
 js/node_modules/*
 js/test-results
 js/playwright-report
+
+# desktop bundle output
+/build/
