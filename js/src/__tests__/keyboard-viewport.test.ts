@@ -74,6 +74,18 @@ describe("watchVisibleArea", () => {
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ keyboardOpen: false }));
   });
 
+  it("detects the keyboard when innerHeight shrinks with visualViewport", () => {
+    const { input, vv, onChange } = setup();
+    input.focus();
+    // iPhone + WeChat Input Method: the layout viewport shrinks too.
+    setInnerHeight(347);
+    vv.height = 347;
+    vv.dispatchEvent(new Event("resize"));
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({
+      keyboardOpen: true, height: 347, bottomInset: 453,
+    }));
+  });
+
   it("keeps the keyboard closed for a hardware keyboard (focused, no shrink)", () => {
     const { input, onChange } = setup();
     input.focus();

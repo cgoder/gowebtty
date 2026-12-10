@@ -43,6 +43,12 @@ async function fakeVisualViewport(page: Page) {
       shrink = 300;
       vv.dispatchEvent(new Event("resize"));
     };
+    // iPhone + WeChat Input Method shrinks innerHeight along with the
+    // visual viewport, so the keyboard must be detected from a baseline.
+    (window as any).__shrinkLayoutViewport = () => {
+      Object.defineProperty(window, "innerHeight", { value: innerHeight - 300, configurable: true });
+      vv.dispatchEvent(new Event("resize"));
+    };
   });
 }
 
@@ -69,6 +75,32 @@ async function openTerminalWithKeyboard(page: Page) {
 
 function stripKey(page: Page, name: string) {
   return page.locator(`#gotty-mobile-keys [data-key="${name}"]`);
+}
+
+// The exact English sequence captured on iPhone + WeChat Input Method:
+// keydown(229) -> composed insertText -> keyup(real keyCode), no keypress and
+// no composition events, with xterm's composition state stuck.
+async function wechatType(page: Page, text: string) {
+  await page.evaluate((text) => {
+    const ta = document.querySelector<HTMLTextAreaElement>(".xterm-helper-textarea")!;
+    for (const ch of text) {
+      const before = ta.value;
+      ta.dispatchEvent(new KeyboardEvent("keydown", {
+        key: ch, code: `Key${ch.toUpperCase()}`, keyCode: 229, which: 229,
+        composed: true, bubbles: true,
+      }));
+      ta.dispatchEvent(new InputEvent("beforeinput", {
+        inputType: "insertText", data: ch, composed: true, bubbles: true,
+      }));
+      ta.value = before + ch;
+      ta.dispatchEvent(new InputEvent("input", {
+        inputType: "insertText", data: ch, composed: true, bubbles: true,
+      }));
+      ta.dispatchEvent(new KeyboardEvent("keyup", {
+        key: ch, keyCode: ch.charCodeAt(0) - 32, bubbles: true,
+      }));
+    }
+  }, text);
 }
 
 test.beforeEach(() => {
@@ -103,6 +135,26 @@ test.describe("mobile key strip", () => {
     await typeLine(page, `echo ctrl > ${SCRATCH}/mk-ctrl`);
     // Without Ctrl-C the shell would still be sleeping.
     await waitForFileContent(`${SCRATCH}/mk-ctrl`, "ctrl\n", 5_000);
+  });
+
+  test("delivers English typed with an iOS third-party keyboard", async ({ page }) => {
+    await openTerminalWithKeyboard(page);
+    await page.keyboard.type(`echo `);
+    await wechatType(page, "iosok");
+    await typeLine(page, ` > ${SCRATCH}/mk-ios-en`);
+    await waitForFileContent(`${SCRATCH}/mk-ios-en`, "iosok\n");
+  });
+
+  test("shows the strip when innerHeight shrinks with the keyboard", async ({ page }) => {
+    await fakeVisualViewport(page);
+    await page.goto("/");
+    await expect(page.locator(".xterm")).toBeVisible();
+    await page.locator(".xterm").tap();
+    await expect(page.locator("#gotty-mobile-keys")).toBeHidden();
+    await page.evaluate(() => (window as any).__shrinkLayoutViewport());
+    await expect(page.locator("#gotty-mobile-keys")).toBeVisible();
+    const termHeight = await page.locator("#terminal").evaluate((el) => el.getBoundingClientRect().height);
+    expect(termHeight).toBeLessThan(600);
   });
 
   test("asks the on-screen keyboard not to autocorrect or suggest", async ({ page }) => {

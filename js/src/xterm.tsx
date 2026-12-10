@@ -5,6 +5,7 @@ import { WebLinksAddon } from '@xterm/addon-web-links';
 import { WebglAddon } from '@xterm/addon-webgl';
 import { ImageAddon } from '@xterm/addon-image';
 import { ZModemAddon } from "./zmodem";
+import { installLateImeInput } from "./late-ime-input";
 import { DEFAULT_FONT_FAMILY } from "./theme-picker";
 
 export class GoTTYXterm {
@@ -22,6 +23,7 @@ export class GoTTYXterm {
 
     onResizeHandler!: IDisposable;
     onDataHandler!: IDisposable;
+    lateImeHandler!: IDisposable;
 
     fitAddOn: FitAddon;
     zmodemAddon: ZModemAddon;
@@ -77,6 +79,8 @@ export class GoTTYXterm {
         // on its input; also turn off autocomplete, so phone keyboards don't
         // suggest or rewrite shell commands.
         this.term.textarea?.setAttribute("autocomplete", "off");
+        // The textarea only exists after open(), so install here.
+        this.lateImeHandler = installLateImeInput(this.term);
 
         try {
             this.term.loadAddon(new WebglAddon());
@@ -320,6 +324,7 @@ export class GoTTYXterm {
     deactivate(): void {
         this.onDataHandler.dispose();
         this.onResizeHandler.dispose();
+        this.lateImeHandler.dispose();
         this.term.blur();
     }
 

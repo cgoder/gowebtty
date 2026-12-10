@@ -1,7 +1,9 @@
 // Detects the on-screen keyboard and the part of the page left visible
-// above it. Neither iOS Safari nor Android Chrome (108+) shrink the layout
-// viewport when the keyboard opens; both shrink window.visualViewport, so
-// compare the two.
+// above it. The keyboard height is measured against the largest viewport seen
+// while the keyboard was closed. iOS Safari and Android Chrome (108+) keep
+// window.innerHeight fixed when the keyboard opens; some iOS keyboards (e.g.
+// WeChat Input Method) shrink it along with window.visualViewport, so using
+// the live innerHeight as the baseline would never detect a keyboard.
 
 // A shrink smaller than this is browser chrome (e.g. the URL bar), not a
 // keyboard. Pinch-zoom also shrinks the visual viewport, by 1/scale, so the
@@ -40,7 +42,15 @@ export function watchVisibleArea(
     onChange: (area: VisibleArea) => void,
 ): () => void {
     let focused = document.activeElement === input;
-    const update = () => onChange(computeVisibleArea(window.innerHeight, vv, focused));
+    let fullHeight = vv.height * vv.scale;
+
+    const update = () => {
+        const scaledHeight = vv.height * vv.scale;
+        if (scaledHeight > fullHeight || !focused) {
+            fullHeight = scaledHeight;
+        }
+        onChange(computeVisibleArea(fullHeight, vv, focused));
+    };
     const onFocus = () => { focused = true; update(); };
     const onBlur = () => { focused = false; update(); };
 
